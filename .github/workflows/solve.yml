@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       puzzle_input:
-        description: 'Paste your barcode puzzle input here'
+        description: 'Paste your barcode input (one barcode per line)'
         required: true
         type: string
 
@@ -21,7 +21,8 @@ jobs:
           python3 - <<'PY'
           import os
 
-          barcodes = os.environ["PUZZLE_INPUT"].strip().splitlines()
+          raw = os.environ["PUZZLE_INPUT"]
+          barcodes = [line.strip() for line in raw.splitlines() if line.strip()]
 
           def minimum_instructions(barcode):
               n = len(barcode)
@@ -35,7 +36,7 @@ jobs:
 
               return n
 
-          results = [minimum_instructions(b.strip()) for b in barcodes if b.strip()]
+          results = [minimum_instructions(b) for b in barcodes]
 
           print("==============================")
           print("       BARCODE ANALYSIS")
