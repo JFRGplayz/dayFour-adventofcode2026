@@ -1,0 +1,46 @@
+
+name: Barcode Solver
+
+on:
+  workflow_dispatch:
+    inputs:
+      puzzle_input:
+        description: 'Paste your barcode puzzle input here'
+        required: true
+        type: string
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Solve barcode puzzle
+        env:
+          PUZZLE_INPUT: ${{ inputs.puzzle_input }}
+        run: |
+          python3 - <<'PY'
+          import os
+
+          barcodes = os.environ["PUZZLE_INPUT"].strip().splitlines()
+
+          def minimum_instructions(barcode):
+              n = len(barcode)
+
+              for length in range(1, n + 1):
+                  if all(
+                      char == '?' or char == barcode[i % length]
+                      for i, char in enumerate(barcode)
+                  ):
+                      return length
+
+              return n
+
+          results = [minimum_instructions(b.strip()) for b in barcodes if b.strip()]
+
+          print("==============================")
+          print("       BARCODE ANALYSIS")
+          print("==============================")
+          print(f"Barcodes: {len(results)}")
+          print(f"Total instructions: {sum(results)}")
+          print("==============================")
+          PY
