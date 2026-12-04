@@ -1,5 +1,5 @@
 
-name: Barcode Solver
+name: Barcode Solver Pt 1
 
 on:
   workflow_dispatch:
