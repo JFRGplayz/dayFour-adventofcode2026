@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       puzzle_input:
-        description: 'Paste your barcode input (one barcode per line)'
+        description: 'Paste your complete barcode puzzle input'
         required: true
         type: string
 
@@ -14,34 +14,45 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Solve barcode puzzle
+      - name: Solve
         env:
           PUZZLE_INPUT: ${{ inputs.puzzle_input }}
         run: |
           python3 - <<'PY'
           import os
 
-          raw = os.environ["PUZZLE_INPUT"]
-          barcodes = [line.strip() for line in raw.splitlines() if line.strip()]
+          barcodes = os.environ["PUZZLE_INPUT"].split()
 
           def minimum_instructions(barcode):
               n = len(barcode)
 
               for length in range(1, n + 1):
-                  if all(
-                      char == '?' or char == barcode[i % length]
-                      for i, char in enumerate(barcode)
-                  ):
+                  pattern = [None] * length
+                  valid = True
+
+                  for i, char in enumerate(barcode):
+                      if char == '?':
+                          continue
+
+                      pos = i % length
+
+                      if pattern[pos] is None:
+                          pattern[pos] = char
+                      elif pattern[pos] != char:
+                          valid = False
+                          break
+
+                  if valid:
                       return length
 
               return n
 
-          results = [minimum_instructions(b) for b in barcodes]
+          total = sum(minimum_instructions(b) for b in barcodes)
 
           print("==============================")
           print("       BARCODE ANALYSIS")
           print("==============================")
-          print(f"Barcodes: {len(results)}")
-          print(f"Total instructions: {sum(results)}")
+          print(f"Barcodes: {len(barcodes)}")
+          print(f"Total instructions: {total}")
           print("==============================")
           PY
