@@ -14,22 +14,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Solve giant barcode
+      - name: Find minimum instructions
         env:
           PUZZLE_INPUT: ${{ inputs.puzzle_input }}
         run: |
           python3 - <<'PY'
           import os
 
-          # Remove all whitespace to create one giant barcode
           barcode = ''.join(os.environ["PUZZLE_INPUT"].split())
 
           def minimum_instructions(barcode):
               n = len(barcode)
 
+              # A pattern of length n always works.
               for length in range(1, n + 1):
                   pattern = [None] * length
-                  valid = True
 
                   for i, char in enumerate(barcode):
                       if char == '?':
@@ -40,13 +39,14 @@ jobs:
                       if pattern[pos] is None:
                           pattern[pos] = char
                       elif pattern[pos] != char:
-                          valid = False
                           break
-
-                  if valid:
+                  else:
                       return length
 
               return n
+
+          if not barcode:
+              raise ValueError("No barcode input provided.")
 
           result = minimum_instructions(barcode)
 
